@@ -1,75 +1,57 @@
-"""
-This example run script shows how to run the Linkedin.com scraper defined in ./linkedin.py
-It scrapes product data and saves it to ./results/
+"""Run one scraper function with named arguments supplied as JSON."""
 
-To run this script set the env variable $SCRAPFLY_KEY with your scrapfly API key:
-$ export $SCRAPFLY_KEY="your key from https://scrapfly.io/dashboard"
-"""
+import argparse
 import asyncio
 import json
-from pathlib import Path
-import linkedin
+import os
+import sys
+from contextlib import redirect_stdout
+from datetime import date
+from decimal import Decimal
+from uuid import uuid4
 
-output = Path(__file__).parent / "results"
-output.mkdir(exist_ok=True)
-
-
-async def run():
-    # enable scrapfly cache
-    linkedin.BASE_CONFIG["cache"] = False
-    linkedin.BASE_CONFIG["debug"] = True
-
-    print("running Linkedin scrape and saving results to ./results directory")
-
-    profile_data = await linkedin.scrape_profile(
-        urls=[
-            "https://www.linkedin.com/in/williamhgates"
-        ]
-    )
-    with open(output.joinpath("profile.json"), "w", encoding="utf-8") as file:
-        json.dump(profile_data, file, indent=2, ensure_ascii=False)    
-
-    company_data = await linkedin.scrape_company(
-        urls=[
-            "https://linkedin.com/company/microsoft",
-            "https://linkedin.com/company/google",
-            "https://linkedin.com/company/apple"
-        ]
-    )
-    with open(output.joinpath("company.json"), "w", encoding="utf-8") as file:
-        json.dump(company_data, file, indent=2, ensure_ascii=False)    
-
-    job_search_data = await linkedin.scrape_job_search(
-        # it include other search parameters, refer to the search pages on browser for more details
-        keyword="Python Developer",
-        location="United States",
-        max_pages=3
-    )
-    with open(output.joinpath("job_search.json"), "w", encoding="utf-8") as file:
-        json.dump(job_search_data, file, indent=2, ensure_ascii=False)    
-
-    job_data = await linkedin.scrape_jobs(
-        urls=[
-            "https://www.linkedin.com/jobs/view/python-developer-at-ltm-4438331320",
-            "https://www.linkedin.com/jobs/view/python-developer-at-caci-international-inc-4431992044",
-            "https://www.linkedin.com/jobs/view/senior-python-developer-at-unis-4432486930"
-        ]
-    )
-    with open(output.joinpath("jobs.json"), "w", encoding="utf-8") as file:
-        json.dump(job_data, file, indent=2, ensure_ascii=False)
+from preview import Example
 
 
-    article_data = await linkedin.scrape_articles(
-        urls=[
-            "https://www.linkedin.com/pulse/last-chapter-my-career-bill-gates-tvlnc",
-            "https://www.linkedin.com/pulse/drone-didis-taking-flight-bill-gates-b1okc",
-            "https://www.linkedin.com/pulse/world-has-lot-learn-from-india-bill-gates-vaubc"
-        ]
-    )
-    with open(output.joinpath("articles.json"), "w", encoding="utf-8") as file:
-        json.dump(article_data, file, indent=2, ensure_ascii=False)    
+class Scraper:
+    @staticmethod
+    def encode(value):
+        if isinstance(value, date):
+            return value.isoformat()
+        if isinstance(value, Decimal):
+            return str(value)
+        raise TypeError(f"Unsupported output type: {type(value).__name__}")
+
+    @staticmethod
+    async def run(name: str, inputs: dict):
+        import linkedin as scraper
+
+        scraper.BASE_CONFIG.update(tags=["linkedin-scraper"], correlation_id=f"example-{uuid4().hex}")
+        if name == "scrape_articles":
+            return await scraper.scrape_articles(**inputs)
+        if name == "scrape_company":
+            return await scraper.scrape_company(**inputs)
+        if name == "scrape_job_search":
+            return await scraper.scrape_job_search(**inputs)
+        if name == "scrape_jobs":
+            return await scraper.scrape_jobs(**inputs)
+        if name == "scrape_profile":
+            return await scraper.scrape_profile(**inputs)
+        raise ValueError(f"Unknown function: {name}")
 
 
 if __name__ == "__main__":
-    asyncio.run(run())
-        
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("function", choices=Example.describe())
+    parser.add_argument("inputs", help="JSON object with the function's named arguments")
+    args = parser.parse_args()
+    try:
+        values = json.loads(args.inputs)
+        Example.validate(args.function, values)
+    except (TypeError, ValueError) as exc:
+        parser.error(str(exc))
+    if not os.getenv("SCRAPFLY_KEY"):
+        parser.error("Set SCRAPFLY_KEY in your environment")
+    with redirect_stdout(sys.stderr):
+        result = asyncio.run(Scraper.run(args.function, values))
+    print(json.dumps(result, default=Scraper.encode, indent=2, ensure_ascii=False))

@@ -7,40 +7,37 @@
 
 # LinkedIn Scraper for Python
 
-Companies, jobs and articles with the [Scrapfly Python SDK](https://github.com/scrapfly/python-scrapfly). [Read the guide](https://scrapfly.io/blog/posts/how-to-scrape-linkedin).
+Start with `scrape_job_search` to find openings by keyword. Use `scrape_jobs` for the listing URLs and `scrape_company` for the employers.
 
-[Source and contributions](https://github.com/scrapfly/scrapfly-scrapers/tree/main/linkedin-scraper) · [Test results](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/linkedin-scraper.md) · [License](LICENSE)
+[Guide](https://scrapfly.io/blog/posts/how-to-scrape-linkedin) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/linkedin-scraper.md)
 
-## Inspect the example offline
+## Choose a function
 
-Run these commands with Python 3.12 or later from the repository root. The preview reads the code without importing the scraper or making requests. The tests check the example calls and parameter names below against the functions used by [run.py](run.py).
+With Python 3.12 or later, run `python preview.py` to list the inputs without an API key. See [linkedin.py](linkedin.py) for types and default values.
 
-```sh
-python preview.py
-python -m unittest -v test_preview
-```
+| Function | Required inputs | Optional inputs |
+|---|---|---|
+| `scrape_articles` | `urls` | None |
+| `scrape_company` | `urls` | None |
+| `scrape_job_search` | `keyword`, `location` | `max_pages` |
+| `scrape_jobs` | `urls` | None |
+| `scrape_profile` | `urls` | None |
 
-| Function in [linkedin.py](linkedin.py) | Parameters |
-|---|---|
-| `scrape_articles` | `urls` |
-| `scrape_company` | `urls` |
-| `scrape_job_search` | `keyword`, `location`, `max_pages` |
-| `scrape_jobs` | `urls` |
-| `scrape_profile` | `urls` |
+## Run a request
 
-## Run with Scrapfly
-
-Review the inputs in [run.py](run.py) first. Adjust the examples and any page limits for your use case. The live example can make multiple requests and consume [API credits](https://scrapfly.io/pricing). Use only data you have permission to collect.
-
-Install [Poetry](https://python-poetry.org/) and set `SCRAPFLY_KEY` in your shell using your [dashboard key](https://scrapfly.io/dashboard). Keep it out of source control.
+Install [Poetry](https://python-poetry.org/) and set `SCRAPFLY_KEY` in your shell using your [dashboard key](https://scrapfly.io/dashboard). Replace the uppercase values with your own inputs. The last argument is a JSON object.
 
 ```sh
 poetry install --no-root
-poetry run python run.py
+poetry run python run.py scrape_job_search '{"keyword": "KEYWORD", "location": "LOCATION", "max_pages": 1}'
 ```
 
-Check the local `results/` directory for output. Rerunning can overwrite previous files. If you see `KeyError: 'SCRAPFLY_KEY'`, set the variable in the same shell that runs Poetry. If a parser stops returning data, check the upstream test results before retrying.
+The command prints JSON to standard output. Add `> result.json` to save it. A single call can fetch multiple pages and use [API credits](https://scrapfly.io/pricing). Only request data you have permission to access.
 
-## Maintenance
+If the command reports a missing argument, check the required inputs above. To test the launcher without sending requests, run `python -m unittest -v test_preview`.
 
-[UPSTREAM](UPSTREAM) records the source revision, split commit and tree. Submit changes to [the collection](https://github.com/scrapfly/scrapfly-scrapers/tree/main/linkedin-scraper). [Report an issue](https://github.com/scrapfly/scrapfly-scrapers/issues/new) without sharing credentials or private data.
+## Source
+
+The scraper lives in [the Python collection](https://github.com/scrapfly/scrapfly-scrapers/tree/main/linkedin-scraper). This repository adds a single-function launcher and offline tests. [UPSTREAM](UPSTREAM) records the source revision.
+
+[Report a parser issue](https://github.com/scrapfly/scrapfly-scrapers/issues/new) · [License](LICENSE)
