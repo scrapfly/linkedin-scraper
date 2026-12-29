@@ -9,7 +9,7 @@
 
 Start with `scrape_job_search` to find openings by keyword. Use `scrape_jobs` for the listing URLs and `scrape_company` for the employers.
 
-[Guide](https://scrapfly.io/blog/posts/how-to-scrape-linkedin) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/linkedin-scraper.md)
+[Extracted fields](#extracted-fields) · [Guide](https://scrapfly.io/blog/posts/how-to-scrape-linkedin) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/linkedin-scraper.md)
 
 ## Choose a function
 
@@ -35,6 +35,161 @@ poetry run python run.py scrape_job_search '{"keyword": "KEYWORD", "location": "
 The command prints JSON to standard output. Add `> result.json` to save it. A single call can fetch multiple pages and use [API credits](https://scrapfly.io/pricing). Only request data you have permission to access.
 
 If the command reports a missing argument, check the required inputs above. To test the launcher without sending requests, run `python -m unittest -v test_preview`.
+
+## Extracted fields
+
+Each JSON Schema lists common fields. A page may omit some of them.
+
+### `scrape_job_search`
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "title": {"type": "string"},
+      "company": {"type": "string"},
+      "address": {"type": "string"},
+      "timeAdded": {"type": ["string", "null"]},
+      "jobUrl": {"type": "string"},
+      "companyUrl": {"type": "string"}
+    }
+  }
+}
+```
+
+<details>
+<summary><code>scrape_articles</code> · headline, url, publisher, name</summary>
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "headline": {"type": "string"},
+      "url": {"type": "string"},
+      "publisher": {"type": ["string", "null"]},
+      "name": {"type": ["string", "null"]},
+      "commentCount": {"type": ["integer", "null"]},
+      "interactionStatistic": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "interactionType": {"type": "string"},
+            "userInteractionCount": {"type": "integer"}
+          }
+        }
+      },
+      "datePublished": {"type": "string"},
+      "mainEntityOfPage": {"type": "string"},
+      "isAccessibleForFree": {"type": "boolean"},
+      "image": {
+        "type": "object",
+        "properties": {"url": {"type": "string"}}
+      },
+      "author": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "url": {"type": "string"},
+          "image": {"type": "string"}
+        }
+      },
+      "articleBody": {"type": "string"}
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><code>scrape_company</code> · overview</summary>
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "overview": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "url": {"type": "string"},
+          "description": {"type": "string"},
+          "numberOfEmployees": {"type": "integer"},
+          "Industry": {"type": "string"},
+          "Headquarters": {"type": "string"},
+          "Founded": {"type": "string"},
+          "Specialties": {"type": "string"}
+        }
+      }
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><code>scrape_jobs</code> · datePosted, employmentType, industry, title</summary>
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "datePosted": {"type": "string"},
+      "employmentType": {"type": "string"},
+      "industry": {"type": "string"},
+      "title": {"type": "string"},
+      "validThrough": {"type": "string"}
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><code>scrape_profile</code> · profile, posts</summary>
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "profile": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "object",
+            "properties": {
+              "addressLocality": {"type": "string"},
+              "addressCountry": {"type": "string"}
+            }
+          }
+        }
+      },
+      "posts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {"name": {"type": "string"}, "url": {"type": "string"}}
+        }
+      }
+    }
+  }
+}
+```
+
+</details>
 
 ## Source
 
